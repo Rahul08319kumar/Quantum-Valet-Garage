@@ -586,7 +586,7 @@ export class GarageScene3D {
     this.taillightPoolTex = this.createTaillightPoolTexture();
 
     // Clean isometric-style telephoto perspective camera
-    this.camera = new THREE.PerspectiveCamera(28, 16 / 9, 0.5, 95);
+    this.camera = new THREE.PerspectiveCamera(28, 16 / 9, 0.5, 140);
     this.camera.position.set(11.5, 13.8, 12.2);
     this.camera.lookAt(0.3, 0, 0.1);
 
@@ -3304,7 +3304,7 @@ export class GarageScene3D {
     const aspect = w / h;
     this.camera.aspect = aspect;
 
-    const baseDist = aspect < 1.0 ? 22.8 / Math.max(0.55, aspect) : aspect < 1.35 ? 19.8 : 17.6;
+    const baseDist = aspect < 1.0 ? 22.8 / Math.max(0.28, aspect) : aspect < 1.35 ? 19.8 : 17.6;
     this.camera.userData.baseDist = baseDist;
     this.camera.updateProjectionMatrix();
 

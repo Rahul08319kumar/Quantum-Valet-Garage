@@ -436,10 +436,10 @@ class QuantumValetGame {
           ? s.dirDown
           : s.dirUp;
     const vehicleName = target.isHero
-      ? 'Red Car'
+      ? s.vehicleHero
       : target.modelType === 'truck'
-        ? 'Truck'
-        : 'Car';
+        ? s.vehicleTruck
+        : s.vehicleCar;
     this.ui.showStatusToast(
       `${s.hintMovePrefix} ${vehicleName} ${dirLabel} (${Math.abs(step.delta)})`,
       4200
@@ -2422,7 +2422,11 @@ class QuantumValetGame {
           return;
         }
         if (this.ui.isModalOpen()) {
+          const onEndScreen = this.screen === 'level_complete' || this.screen === 'gameover';
           this.ui.closeModals();
+          if (onEndScreen) {
+            this.resetCurrentLevel();
+          }
           return;
         }
       }

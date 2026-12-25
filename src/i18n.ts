@@ -40,6 +40,9 @@ export interface LocalizedStrings {
   dirLeft: string;
   dirDown: string;
   dirUp: string;
+  vehicleHero: string;
+  vehicleCar: string;
+  vehicleTruck: string;
 }
 
 const EN: LocalizedStrings = {
@@ -79,6 +82,9 @@ const EN: LocalizedStrings = {
   dirLeft: 'LEFT ←',
   dirDown: 'DOWN ↓',
   dirUp: 'UP ↑',
+  vehicleHero: 'Red Car',
+  vehicleCar: 'Car',
+  vehicleTruck: 'Truck',
 };
 
 const LOCALE_TABLE: Record<string, Partial<LocalizedStrings>> = {
@@ -117,6 +123,9 @@ const LOCALE_TABLE: Record<string, Partial<LocalizedStrings>> = {
     dirLeft: 'IZQUIERDA ←',
     dirDown: 'ABAJO ↓',
     dirUp: 'ARRIBA ↑',
+    vehicleHero: 'Coche Rojo',
+    vehicleCar: 'Coche',
+    vehicleTruck: 'Camión',
   },
   pt: {
     loadingAssets: 'Carregando garagem e veículos 3D...',
@@ -152,6 +161,9 @@ const LOCALE_TABLE: Record<string, Partial<LocalizedStrings>> = {
     dirLeft: 'ESQUERDA ←',
     dirDown: 'BAIXO ↓',
     dirUp: 'CIMA ↑',
+    vehicleHero: 'Carro Vermelho',
+    vehicleCar: 'Carro',
+    vehicleTruck: 'Caminhão',
   },
   fr: {
     loadingAssets: 'Chargement du garage et des véhicules 3D...',
@@ -187,6 +199,9 @@ const LOCALE_TABLE: Record<string, Partial<LocalizedStrings>> = {
     dirLeft: 'GAUCHE ←',
     dirDown: 'BAS ↓',
     dirUp: 'HAUT ↑',
+    vehicleHero: 'Voiture Rouge',
+    vehicleCar: 'Voiture',
+    vehicleTruck: 'Camion',
   },
   de: {
     loadingAssets: 'Garage und 3D-Fahrzeuge werden geladen...',
@@ -222,6 +237,9 @@ const LOCALE_TABLE: Record<string, Partial<LocalizedStrings>> = {
     dirLeft: 'LINKS ←',
     dirDown: 'UNTEN ↓',
     dirUp: 'OBEN ↑',
+    vehicleHero: 'Rotes Auto',
+    vehicleCar: 'Auto',
+    vehicleTruck: 'LKW',
   },
   ja: {
     loadingAssets: 'ガレージと3D車両を読み込み中...',
@@ -257,6 +275,9 @@ const LOCALE_TABLE: Record<string, Partial<LocalizedStrings>> = {
     dirLeft: '左 ←',
     dirDown: '下 ↓',
     dirUp: '上 ↑',
+    vehicleHero: '赤い車',
+    vehicleCar: '車',
+    vehicleTruck: 'トラック',
   },
   ko: {
     loadingAssets: '차고와 3D 차량 불러오는 중...',
@@ -292,6 +313,9 @@ const LOCALE_TABLE: Record<string, Partial<LocalizedStrings>> = {
     dirLeft: '왼쪽 ←',
     dirDown: '아래 ↓',
     dirUp: '위 ↑',
+    vehicleHero: '빨간 차',
+    vehicleCar: '차',
+    vehicleTruck: '트럭',
   },
   zh: {
     loadingAssets: '正在加载车库与3D车辆...',
@@ -327,6 +351,9 @@ const LOCALE_TABLE: Record<string, Partial<LocalizedStrings>> = {
     dirLeft: '向左 ←',
     dirDown: '向下 ↓',
     dirUp: '向上 ↑',
+    vehicleHero: '红车',
+    vehicleCar: '汽车',
+    vehicleTruck: '卡车',
   },
   hi: {
     loadingAssets: 'गैराज और 3D गाड़ियाँ लोड हो रही हैं...',
@@ -362,6 +389,9 @@ const LOCALE_TABLE: Record<string, Partial<LocalizedStrings>> = {
     dirLeft: 'बाएं ←',
     dirDown: 'नीचे ↓',
     dirUp: 'ऊपर ↑',
+    vehicleHero: 'लाल कार',
+    vehicleCar: 'कार',
+    vehicleTruck: 'ट्रक',
   },
 };
 
