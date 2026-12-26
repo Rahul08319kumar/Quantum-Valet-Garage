@@ -1082,13 +1082,13 @@ export class GarageScene3D {
       this.environmentGroup.remove(this.environmentGroup.children[0]);
     }
 
-    const asphaltColor = this.loadTiledTexture('assets/textures/garage_asphalt.png', 2, 1, true);
-    const asphaltNorm = this.loadTiledTexture('assets/textures/garage_asphalt_normal.png', 2, 1, false);
-    const asphaltRough = this.loadTiledTexture('assets/textures/garage_asphalt_roughness.png', 2, 1, false);
+    const asphaltColor = this.loadTiledTexture('assets/textures/garage_asphalt.webp', 2, 1, true);
+    const asphaltNorm = this.loadTiledTexture('assets/textures/garage_asphalt_normal.webp', 2, 1, false);
+    const asphaltRough = this.loadTiledTexture('assets/textures/garage_asphalt_roughness.webp', 2, 1, false);
 
-    const concreteColor = this.loadTiledTexture('assets/textures/garage_concrete.png', 4, 1, true);
-    const concreteNorm = this.loadTiledTexture('assets/textures/garage_concrete_normal.png', 4, 1, false);
-    const concreteRough = this.loadTiledTexture('assets/textures/garage_concrete_roughness.png', 4, 1, false);
+    const concreteColor = this.loadTiledTexture('assets/textures/garage_concrete.webp', 4, 1, true);
+    const concreteNorm = this.loadTiledTexture('assets/textures/garage_concrete_normal.webp', 4, 1, false);
+    const concreteRough = this.loadTiledTexture('assets/textures/garage_concrete_roughness.webp', 4, 1, false);
 
     // High-definition 2048x2048 procedural epoxy-concrete PBR maps (micro-grain, oil sheen, tire wear, bay lines)
     const deckPBR = createGarageDeckPBRMaps(gridSize, exitRow, this.maxAniso);

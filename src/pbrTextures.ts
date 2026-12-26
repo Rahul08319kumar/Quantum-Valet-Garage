@@ -309,14 +309,16 @@ export function createGarageDeckPBRMaps(
   normalMap: THREE.CanvasTexture;
 } {
   const size = 2048;
+  const texPx = 1024;
   const cell = size / gridSize;
   const rand = mulberry32(202600 + gridSize * 31 + exitRow * 7);
 
   // 1. Albedo Canvas (Epoxy-sealed architectural dark slate concrete + subtle wear + crisp bay lines)
   const aCanvas = document.createElement('canvas');
-  aCanvas.width = size;
-  aCanvas.height = size;
+  aCanvas.width = texPx;
+  aCanvas.height = texPx;
   const aCtx = aCanvas.getContext('2d')!;
+  aCtx.scale(0.5, 0.5);
 
   // Base architectural satin epoxy-concrete tone
   const bgGrad = aCtx.createRadialGradient(size * 0.5, size * 0.5, size * 0.08, size * 0.5, size * 0.5, size * 0.72);
@@ -328,17 +330,19 @@ export function createGarageDeckPBRMaps(
 
   // 2. Roughness Canvas (Lower = glossier epoxy reflections, Higher = matte tire wear / concrete grain)
   const rCanvas = document.createElement('canvas');
-  rCanvas.width = size;
-  rCanvas.height = size;
+  rCanvas.width = texPx;
+  rCanvas.height = texPx;
   const rCtx = rCanvas.getContext('2d')!;
+  rCtx.scale(0.5, 0.5);
   rCtx.fillStyle = 'rgb(112, 112, 112)'; // ~0.44 base satin-epoxy roughness
   rCtx.fillRect(0, 0, size, size);
 
   // 3. Normal Canvas (Fine concrete micro-grain + recessed expansion joint grooves)
   const nCanvas = document.createElement('canvas');
-  nCanvas.width = size;
-  nCanvas.height = size;
+  nCanvas.width = texPx;
+  nCanvas.height = texPx;
   const nCtx = nCanvas.getContext('2d')!;
+  nCtx.scale(0.5, 0.5);
   nCtx.fillStyle = 'rgb(128, 128, 255)';
   nCtx.fillRect(0, 0, size, size);
 

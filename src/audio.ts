@@ -140,8 +140,16 @@ export class AudioManager {
       this.sfx[name] = new Howl({
         src: [cfg.path],
         volume: cfg.vol,
-        preload: true,
+        preload: false,
       });
+    }
+  }
+
+  public preloadSfx(): void {
+    for (const sound of Object.values(this.sfx)) {
+      if (sound && sound.state() === 'unloaded') {
+        sound.load();
+      }
     }
   }
 
@@ -1815,6 +1823,7 @@ export class AudioManager {
       return;
     }
     this.unlocked = true;
+    this.preloadSfx();
     if (!this.muted && Howler.ctx && Howler.ctx.state === 'suspended') {
       Howler.ctx.resume().catch(() => {});
     }

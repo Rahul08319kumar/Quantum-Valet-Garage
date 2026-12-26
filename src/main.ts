@@ -510,7 +510,9 @@ class QuantumValetGame {
       const [save, langTag] = await Promise.all([
         this.storage.init(),
         ytPlayables.getLanguage(),
+        this.assetsReady ? Promise.resolve() : this.scene3d.loadAssets(),
       ]);
+      this.assetsReady = true;
       setActiveLanguage(langTag);
       this.ui.applyLanguage();
 
@@ -523,21 +525,10 @@ class QuantumValetGame {
         this.audio.setMusicTrack(save.radioStation, false);
       }
 
-      if (!this.assetsReady) {
-        await this.scene3d.loadAssets();
-        this.assetsReady = true;
-      }
-
       // Apply persisted Paint Shop cosmetics (including custom license plate) & Dynamic Garage Weather
       this.scene3d.setPaintShopCosmetics(save.paintShop);
       this.weatherMode = save.weatherMode;
       this.scene3d.setWeatherMode(this.weatherMode);
-
-      this.ui.populateLevelSelect(CAMPAIGN_LEVELS, this.storage.getData(), this.levelIndex);
-      this.ui.populateCareerCampaign(this.storage.getCareerSave());
-      this.ui.populateBadges(this.storage.getData(), this.campaignLevelIds);
-      this.ui.populateCommunityHub(this.storage.getData());
-      this.refreshLeaderboardUI();
 
       if (this.screen === 'title') {
         // Load Level 10 ("Quantum Shortcut") behind the title screen so glowing portals + red car are immediately showcased!
@@ -565,6 +556,18 @@ class QuantumValetGame {
       await this.waitNextFrame();
 
       ytPlayables.notifyGameReady();
+
+      // Defer non-critical modal DOM population & SFX preload until right after gameReady()
+      setTimeout(() => {
+        this.audio.preloadSfx();
+        this.ui.populateLevelSelect(CAMPAIGN_LEVELS, this.storage.getData(), this.levelIndex);
+        this.ui.populateCareerCampaign(this.storage.getCareerSave());
+        this.ui.populateBadges(this.storage.getData(), this.campaignLevelIds);
+        this.ui.populateCommunityHub(this.storage.getData());
+        this.refreshLeaderboardUI();
+        this.syncHUD();
+        this.syncWindowState();
+      }, 0);
 
       const totalStars = this.storage.getTotalEarnedStars();
       if (totalStars > 0) {
