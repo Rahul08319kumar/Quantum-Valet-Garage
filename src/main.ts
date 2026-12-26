@@ -45,7 +45,7 @@ import { getStrings, setActiveLanguage } from './i18n';
 class QuantumValetGame {
   private storage = new PlatformStorage();
   private audio = new AudioManager();
-  private scene3d: GarageScene3D;
+  private scene3d!: GarageScene3D;
   private ui: GameUI;
   private campaignLevelIds = new Set(CAMPAIGN_LEVELS.map((l) => l.id));
 
@@ -134,33 +134,13 @@ class QuantumValetGame {
   private timer = new THREE.Timer();
   private rafId = 0;
 
+  private canvasEl: HTMLCanvasElement;
+
   constructor() {
-    const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
+    this.canvasEl = document.getElementById('game-canvas') as HTMLCanvasElement;
     const uiRoot = document.getElementById('ui-root') as HTMLElement;
 
     this.dailyLevels = getDailyLevelsForDate(this.dailyDateKey);
-
-    this.scene3d = new GarageScene3D(canvas, {
-      onCommitMove: (vid, delta) => this.commitMove(vid, delta),
-      onSlideStepTick: () => this.audio.play('slide', 0.95 + Math.random() * 0.12),
-      onBlocked: () => {
-        if (this.screen === 'playing' && !this.won) this.levelBumps += 1;
-        this.audio.play('blocked');
-        this.audio.playObstacleBump(false);
-      },
-      onObstacleBump: (isWall) => {
-        if (this.screen === 'playing' && !this.won) this.levelBumps += 1;
-        this.audio.playObstacleBump(isWall);
-      },
-      onSecurityGateBump: () => {
-        if (this.screen === 'playing' && !this.won) this.levelBumps += 1;
-        this.audio.playSecurityGateBump();
-      },
-      onEditorCellClick: (row, col) => this.handleEditorCellClick(row, col),
-      onVehicleSelect: (modelType, isHero) => this.audio.startEnginePurr(modelType, isHero),
-      onVehicleDragSpeed: (speedNorm) => this.audio.updateEnginePurr(speedNorm),
-      onVehicleRelease: () => this.audio.stopEnginePurr(),
-    });
 
     this.ui = new GameUI(uiRoot, {
       onPlayCampaign: () => this.startCampaign(this.levelIndex),
@@ -298,6 +278,33 @@ class QuantumValetGame {
 
   private assetsReady = false;
   private audioInitialized = false;
+  private sceneInitialized = false;
+
+  private ensureScene3D(): void {
+    if (this.sceneInitialized) return;
+    this.sceneInitialized = true;
+    this.scene3d = new GarageScene3D(this.canvasEl, {
+      onCommitMove: (vid, delta) => this.commitMove(vid, delta),
+      onSlideStepTick: () => this.audio.play('slide', 0.95 + Math.random() * 0.12),
+      onBlocked: () => {
+        if (this.screen === 'playing' && !this.won) this.levelBumps += 1;
+        this.audio.play('blocked');
+        this.audio.playObstacleBump(false);
+      },
+      onObstacleBump: (isWall) => {
+        if (this.screen === 'playing' && !this.won) this.levelBumps += 1;
+        this.audio.playObstacleBump(isWall);
+      },
+      onSecurityGateBump: () => {
+        if (this.screen === 'playing' && !this.won) this.levelBumps += 1;
+        this.audio.playSecurityGateBump();
+      },
+      onEditorCellClick: (row, col) => this.handleEditorCellClick(row, col),
+      onVehicleSelect: (modelType, isHero) => this.audio.startEnginePurr(modelType, isHero),
+      onVehicleDragSpeed: (speedNorm) => this.audio.updateEnginePurr(speedNorm),
+      onVehicleRelease: () => this.audio.stopEnginePurr(),
+    });
+  }
 
   private installYouTubeHooks(): void {
     if (this.ytHooksInstalled) return;
@@ -341,7 +348,9 @@ class QuantumValetGame {
   private applyEffectivePause(): void {
     const isPaused = this.paused;
     this.audio.setSystemPaused(isPaused);
-    this.scene3d.setExternalPaused(isPaused);
+    if (this.scene3d) {
+      this.scene3d.setExternalPaused(isPaused);
+    }
     if (isPaused) {
       if (this.rafId !== 0) {
         cancelAnimationFrame(this.rafId);
@@ -502,17 +511,21 @@ class QuantumValetGame {
     this.installYouTubeHooks();
     this.ui.applyLanguage();
 
-    // Signal firstFrameReady() once the initial loading screen frame is painted
+    // Signal firstFrameReady() immediately once the loading overlay paints
     await this.waitNextFrame();
     ytPlayables.notifyFirstFrameReady();
 
     try {
+      this.ensureScene3D();
+      if (this.paused) {
+        this.scene3d.setExternalPaused(true);
+      }
+      const assetPromise = this.assetsReady ? Promise.resolve() : this.scene3d.loadAssets();
+
       const [save, langTag] = await Promise.all([
         this.storage.init(),
         ytPlayables.getLanguage(),
-        this.assetsReady ? Promise.resolve() : this.scene3d.loadAssets(),
       ]);
-      this.assetsReady = true;
       setActiveLanguage(langTag);
       this.ui.applyLanguage();
 
@@ -531,7 +544,7 @@ class QuantumValetGame {
       this.scene3d.setWeatherMode(this.weatherMode);
 
       if (this.screen === 'title') {
-        // Load Level 10 ("Quantum Shortcut") behind the title screen so glowing portals + red car are immediately showcased!
+        // Load Level 10 showcase immediately (uses fast deck + proxy cars if GLBs are still streaming)
         const showcase = CAMPAIGN_LEVELS[9] ?? CAMPAIGN_LEVELS[0];
         this.loadLevelState(showcase, false);
         this.scene3d.setTitleOrbitMode(true);
@@ -541,7 +554,6 @@ class QuantumValetGame {
       } else if (this.screen === 'editor') {
         this.refreshEditorPreview();
       } else {
-        // Reload currently active level now that .glb templates & garage deck are ready
         this.loadLevelState(this.currentLevel, this.screen === 'playing');
       }
 
@@ -556,6 +568,34 @@ class QuantumValetGame {
       await this.waitNextFrame();
 
       ytPlayables.notifyGameReady();
+
+      // Hot-swap full high-detail GLB models seamlessly once streamed in
+      void assetPromise
+        .then(() => {
+          this.assetsReady = true;
+          this.scene3d.setPaintShopCosmetics(this.storage.getPaintShop());
+          const applySwap = () => {
+            if (this.scene3d.isDragging()) {
+              setTimeout(applySwap, 80);
+              return;
+            }
+            if (this.screen === 'title') {
+              const showcase = CAMPAIGN_LEVELS[9] ?? CAMPAIGN_LEVELS[0];
+              this.loadLevelState(showcase, false);
+            } else if (this.screen === 'editor') {
+              this.refreshEditorPreview();
+            } else if (this.screen === 'playing') {
+              this.scene3d.loadLevel(this.currentLevel, this.vehicles, this.swapPhase, {
+                moves: this.moves,
+                clearedConeIds: this.clearedConeIds,
+              });
+            }
+          };
+          applySwap();
+        })
+        .catch(() => {
+          ytPlayables.logWarning();
+        });
 
       // Defer non-critical modal DOM population & SFX preload until right after gameReady()
       setTimeout(() => {
@@ -2500,7 +2540,7 @@ class QuantumValetGame {
       lightingMode: this.lightingMode,
       lightingPreference: save.lightingPreference,
       weatherMode: this.weatherMode,
-      atmosphereFlicker: this.scene3d.getAtmosphereFlicker(),
+      atmosphereFlicker: this.scene3d ? this.scene3d.getAtmosphereFlicker() : 1,
       trophyProgress: getTrophySummary(save),
       photoModeActive: this.photoModeActive,
       photoFilter: this.ui.getPhotoSettings().preset,
@@ -2543,7 +2583,7 @@ class QuantumValetGame {
         securityGates: this.currentLevel.securityGates?.length ?? 0,
         hazardCones: this.currentLevel.hazardCones?.length ?? 0,
       },
-      cinematicMode: this.scene3d.getCinematicMode(),
+      cinematicMode: this.scene3d ? this.scene3d.getCinematicMode() : 'none',
       lives: 3,
       player: {
         row: hero?.row ?? 2,

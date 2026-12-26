@@ -1032,6 +1032,11 @@ export class GarageScene3D {
   }
 
   public async loadAssets(): Promise<void> {
+    // Build the 3D garage plinth, bay lines, and atmospheric pillars immediately so Frame 1 renders cleanly
+    if (this.boardGroup.children.length === 0) {
+      this.buildGarageDeck(6, 2);
+    }
+
     const loadModel = async (path: string): Promise<THREE.Group> => {
       const gltf = await this.loader.loadAsync(path);
       gltf.scene.traverse((obj) => {
@@ -1057,7 +1062,7 @@ export class GarageScene3D {
     this.modelTemplates.portal = portal;
     this.modelTemplates.exit_gate = exitGate;
 
-    this.buildGarageDeck(6, 2);
+    this.buildGarageDeck(this.currentLevel?.gridSize ?? 6, this.currentLevel?.exitRow ?? 2);
   }
 
   private loadTiledTexture(path: string, repeatX: number, repeatY: number, isColor: boolean): THREE.Texture {
@@ -2460,6 +2465,30 @@ export class GarageScene3D {
         clone.rotation.y = -Math.PI / 2;
       }
       bodyPivot.add(clone);
+    } else {
+      // Lightweight fallback chassis while GLBs stream in asynchronously
+      const lenUnits = v.length === 3 ? 2.68 : 1.74;
+      const bodyGeo = new THREE.BoxGeometry(
+        v.orientation === 'H' ? lenUnits : 0.78,
+        v.modelType === 'truck' ? 0.62 : 0.38,
+        v.orientation === 'H' ? 0.78 : lenUnits
+      );
+      const bodyMesh = new THREE.Mesh(bodyGeo, paintMat);
+      bodyMesh.position.y = v.modelType === 'truck' ? 0.34 : 0.24;
+      bodyMesh.castShadow = true;
+      bodyMesh.receiveShadow = true;
+      bodyMesh.userData.vehicleId = v.id;
+      bodyPivot.add(bodyMesh);
+
+      const cabinGeo = new THREE.BoxGeometry(
+        v.orientation === 'H' ? lenUnits * 0.52 : 0.62,
+        0.22,
+        v.orientation === 'H' ? 0.62 : lenUnits * 0.52
+      );
+      const cabinMesh = new THREE.Mesh(cabinGeo, this.sharedGlassMat);
+      cabinMesh.position.y = v.modelType === 'truck' ? 0.72 : 0.5;
+      cabinMesh.userData.vehicleId = v.id;
+      bodyPivot.add(cabinMesh);
     }
 
     // Fitted 3D racing stripes & vinyl decals group
@@ -2908,6 +2937,10 @@ export class GarageScene3D {
     this.hintGroup.position.copy(this.hintBasePos);
     this.hintArrow.position.set(this.hintArrowDir.x * 0.25, 1.05, this.hintArrowDir.z * 0.25);
     this.hintGroup.visible = true;
+  }
+
+  public isDragging(): boolean {
+    return this.draggingId !== null;
   }
 
   public clearHint(): void {
